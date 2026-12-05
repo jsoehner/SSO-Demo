@@ -1,33 +1,37 @@
 ## 🛡️ Cryptographic Bill of Materials (CBOM) & PQC Migration Assessment
 
-**Format**: CycloneDX (v1.6) | **First-Party Code Crypto Assets**: 0 | **Total Tracked Crypto Assets**: 0
+**Format**: CycloneDX (v1.6) | **First-Party Code Crypto Assets**: 2 | **Total Tracked Crypto Assets**: 2
 
 ### 📊 Post-Quantum Migration Scorecard
 
 | Metric | Count | Migration Status |
 |---|---|---|
-| **Post-Quantum Ready (PQC)** | **0** | 🟢 Quantum-Resistant (NIST FIPS 203/204/205) |
-| **Quantum-Vulnerable (Backlog)** | **0** | 🔴 At Risk of 'Harvest Now, Decrypt Later' |
+| **Post-Quantum Ready (PQC)** | **1** | 🟢 Quantum-Resistant (NIST FIPS 203/204/205) |
+| **Quantum-Vulnerable (Backlog)** | **1** | 🔴 At Risk of 'Harvest Now, Decrypt Later' |
 | **Classical Symmetric / Digest** | **0** | 🟡 Classical Security (Requires AES-256 / SHA-256+) |
-| **Asymmetric PQC Migration Progress** | **N/A (0 detected)** | (No asymmetric primitives detected in current scope) |
+| **Asymmetric PQC Migration Progress** | **50.0%** | (1 of 2 asymmetric/vulnerable primitives migrated) |
 
 ### 🎯 Cryptographic Supply Chain Coverage & Confidence
 
 | Evaluation Layer | Coverage / Status | Audit Confidence Assessment |
 |---|---|---|
-| **First-Party Code (`src/`, `scripts/`)** | **100% Audited** (0 Custom Primitives) | 🟢 **HIGH** (Direct AST & SAST verified) |
-| **Third-Party Supply Chain** | **66.7%** (2 of 3 dependencies cataloged) | 🟡 MEDIUM (Known profiles assimilated) |
-| **Overall Audit Confidence Score** | **75.0%** | 🟡 MEDIUM (1 unassimilated supply chain dependencies) |
+| **First-Party Code (`src/`, `scripts/`)** | **100% Audited** (2 Crypto Primitive(s) Inventoried across Python (16)) | 🟢 **HIGH** (Direct AST & SAST verified) |
+| **Third-Party Supply Chain** | **80.0%** (4 of 5 dependencies cataloged) | 🟢 HIGH (Known profiles assimilated) |
+| **Overall Audit Confidence Score** | **83.3%** | 🟢 HIGH (1 unassimilated supply chain dependencies) |
 
 | **System OS Inventory** | **Pending Update** | 🟡 **Warning** (Local OS crypto components not yet inventoried) |
 
 ### ✅ Post-Quantum Ready Assets
 
-> ⚠️ **No Post-Quantum Ready assets detected.** Immediate migration planning recommended for asymmetric key exchanges and digital signatures.
+| Component Name | Primitive | Key/Parameter Set | PQC Standard | Provenance / Location(s) |
+|---|---|---|---|---|
+| `ML-DSA-65` | signature | 65 | ML-DSA (FIPS 204) | First-Party Code (SAST/AST)<br>`run_demo_v2.py:632`<br>`run_demo_v2.py:682`<br>`run_demo_v2.py:683`<br>`run_demo_v2.py:686`<br>`run_demo.py:193`<br>`run_demo.py:216`<br>`run_demo.py:217`<br>`run_demo.py:220` |
 
 ### ⚠️ Quantum-Vulnerable Assets & Remediation Plan
 
-> ℹ️ **No quantum-vulnerable asymmetric assets found.** Asymmetric cryptographic primitives were not detected in current scope.
+| Component / Algorithm | Type / Primitive | Key Length / Curve | Recommended Target | Provenance / Context |
+|---|---|---|---|---|
+| **`RSA-2048`**<br><sub>RSA-2048</sub> | algorithm / signature | 2048 | **ML-KEM-768 / Kyber (FIPS 203)** | First-Party Code (SAST/AST)<br>`run_demo_v2.py:649`<br><sub><code>"RSA2048",</code></sub><br><br>`run_demo_v2.py:666`<br><sub><code>"RSA2048",</code></sub><br><br>`run_demo_v2.py:702`<br><sub><code>"RSA2048",</code></sub><br><br>`run_demo_v2.py:703`<br><sub><code>"RSA2048",</code></sub><br><br>`run_demo.py:198`<br><sub><code>[ejbca_bin, "cryptotoken", "generatekey", "--token", config["TOKEN_NAME"], "--alias", "defaultKey", "--keyspec", "RSA204</code></sub><br><br>`run_demo.py:203`<br><sub><code>[ejbca_bin, "cryptotoken", "generatekey", "--token", config["TOKEN_NAME"], "--alias", "testKey", "--keyspec", "RSA2048"]</code></sub><br><br>`run_demo.py:234`<br><sub><code>"RSA2048",</code></sub><br><br>`run_demo.py:235`<br><sub><code>"RSA2048",</code></sub> |
 
 ### 🔒 Classical Symmetric & Digest Assets
 
