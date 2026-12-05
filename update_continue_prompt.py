@@ -1,52 +1,27 @@
 #!/usr/bin/env python3
+"""Safely update ~/.continue/config.yaml using an isolated private temporary directory."""
+
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
+from pathlib import Path
+from typing import Optional
 
-# Path to the Continue config on Linux/Fedora
-config_path = os.path.expanduser("~/.continue/config.yaml")
-venv_dir = "/tmp/continue_yaml_venv"
-
-print("============================================================")
-print("Updating Continue YAML Configuration")
-print("============================================================")
-
-if not os.path.exists(config_path):
-    print(f"❌ Error: Could not find Continue config at {config_path}")
-    sys.exit(1)
-
-# 1. Create a safe backup with a timestamp
-backup_path = f"{config_path}.backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-shutil.copy2(config_path, backup_path)
-print(f"✅ Backed up current config to: {backup_path}")
-
-# 2. Create a temporary virtual environment for safe YAML editing
-print("📦 Setting up isolated environment for safe YAML editing...")
-subprocess.run([sys.executable, "-m", "venv", venv_dir], check=True)
-
-pip_path = os.path.join(venv_dir, "bin", "pip")
-python_venv_path = os.path.join(venv_dir, "bin", "python")
-
-# Install the ruamel.yaml parser
-subprocess.run([pip_path, "install", "--quiet", "ruamel.yaml"], check=True)
-
-# 3. Create the injection script to run inside the virtual environment
-inner_script = """
-import os
+INNER_SCRIPT = """import os
+import sys
 from ruamel.yaml import YAML
 
-config_path = os.path.expanduser("~/.continue/config.yaml")
+config_path = sys.argv[1]
 
-# Initialize YAML parser configured to preserve comments and quotes
 yaml = YAML()
 yaml.preserve_quotes = True
 
-with open(config_path, 'r') as f:
-    config = yaml.load(f)
+with open(config_path, 'r', encoding='utf-8') as f:
+    config = yaml.load(f) or {}
 
-# The strict directive to force full-file outputs
 prompt_addition = (
     "\\n\\nCRITICAL DIRECTIVE FOR FILE EDITS:\\n"
     "Never use find-and-replace or diff-based tools for modifying files. "
@@ -58,25 +33,57 @@ prompt_addition = (
 current_message = config.get("systemMessage", "")
 
 if "CRITICAL DIRECTIVE FOR FILE EDITS" in current_message:
-    print("✅ The directive is already present in your systemMessage. No changes made.")
+    print("The directive is already present in your systemMessage. No changes made.")
 else:
     config["systemMessage"] = current_message + prompt_addition
-    
-    with open(config_path, 'w') as f:
+    with open(config_path, 'w', encoding='utf-8') as f:
         yaml.dump(config, f)
-    print("✅ Successfully updated systemMessage in ~/.continue/config.yaml")
+    print("Successfully updated systemMessage in Continue config.")
 """
 
-script_path = "/tmp/update_yaml_inner.py"
-with open(script_path, "w") as f:
-    f.write(inner_script)
 
-# 4. Execute the injection script
-subprocess.run([python_venv_path, script_path], check=True)
+def update_continue_config(config_path: Optional[Path] = None) -> int:
+    """Back up and update Continue YAML config inside a secure temporary workspace."""
+    target_path = Path(config_path) if config_path else Path(os.path.expanduser("~/.continue/config.yaml"))
 
-# 5. Clean up
-print("🧹 Cleaning up...")
-shutil.rmtree(venv_dir)
-os.remove(script_path)
+    print("============================================================")
+    print("Updating Continue YAML Configuration")
+    print("============================================================")
 
-print("\\n🔄 Important: Restart VSCode or use the 'Developer: Reload Window' command to apply changes.")
+    if not target_path.exists():
+        print(f"Error: Could not find Continue config at {target_path}", file=sys.stderr)
+        return 1
+
+    backup_path = target_path.with_name(
+        f"{target_path.name}.backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    )
+    shutil.copy2(target_path, backup_path)
+    print(f"Backed up current config to: {backup_path}")
+
+    with tempfile.TemporaryDirectory(prefix="continue_yaml_") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        venv_dir = tmp_path / "venv"
+        script_path = tmp_path / "update_yaml_inner.py"
+
+        print("Setting up isolated environment for safe YAML editing...")
+        subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+
+        bin_dir = "Scripts" if os.name == "nt" else "bin"
+        pip_path = venv_dir / bin_dir / "pip"
+        python_venv_path = venv_dir / bin_dir / "python"
+
+        subprocess.run([str(pip_path), "install", "--quiet", "ruamel.yaml"], check=True)
+
+        script_path.write_text(INNER_SCRIPT, encoding="utf-8")
+        subprocess.run([str(python_venv_path), str(script_path), str(target_path)], check=True)
+
+    print("\nImportant: Restart VSCode or use the 'Developer: Reload Window' command to apply changes.")
+    return 0
+
+
+def main() -> None:
+    sys.exit(update_continue_config())
+
+
+if __name__ == "__main__":
+    main()

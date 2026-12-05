@@ -1,0 +1,8 @@
+# Security-sensitive paths requiring explicit review
+.github/ @jsoehner
+docs/adr/ @jsoehner
+docs/security/ @jsoehner
+scripts/ @jsoehner
+run_demo.py @jsoehner
+run_demo_v2.py @jsoehner
+update_continue_prompt.py @jsoehner

@@ -1,4 +1,23 @@
 docker-compose.yml
 
+# Environment & ephemeral runtime secrets
+.env
+.env.*
+!.env.example
+
+# Cryptographic key material & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
 # Generated BOM artifacts
 oss/
+
+# Python caches & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/

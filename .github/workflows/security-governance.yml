@@ -1,0 +1,47 @@
+name: Security Governance & Verification
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-and-tests:
+    name: SAST (Bandit), Workflow Lint & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Bandit SAST scanner
+        run: python -m pip install --no-cache-dir bandit
+
+      - name: Compile-check all Python files
+        run: python -m compileall -q run_demo.py run_demo_v2.py update_continue_prompt.py scripts tests
+
+      - name: Run Bandit SAST (fail on Medium/High severity)
+        run: bandit -r run_demo.py run_demo_v2.py update_continue_prompt.py scripts -ll -ii
+
+      - name: Run Unit Test Suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate Shell Script Syntax
+        run: bash -n scripts/generate_boms.sh scripts/test_boms.sh scripts/attach_oci_bom.sh

@@ -66,7 +66,7 @@ if [[ -f "$CBOM_FILE" && -s "$CBOM_FILE" ]]; then
     SCHEMA_CHECK=$(python3 -c '
 import json, sys
 try:
-    with open("'"$CBOM_FILE"'") as f:
+    with open(sys.argv[1], encoding="utf-8") as f:
         data = json.load(f)
     if data.get("bomFormat") != "CycloneDX":
         print("Invalid bomFormat: expected CycloneDX, got", data.get("bomFormat"))
@@ -80,7 +80,7 @@ try:
 except Exception as e:
     print("Schema error:", e)
     sys.exit(1)
-')
+' "$CBOM_FILE")
     if [[ $? -eq 0 ]]; then
         echo "✅ VALID (${SCHEMA_CHECK})"
     else
