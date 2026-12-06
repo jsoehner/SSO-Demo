@@ -16,7 +16,7 @@
 | Evaluation Layer | Coverage / Status | Audit Confidence Assessment |
 |---|---|---|
 | **First-Party Code (`src/`, `scripts/`)** | **100% Audited** (2 Crypto Primitive(s) Inventoried across Python (16)) | 🟢 **HIGH** (Direct AST & SAST verified) |
-| **Third-Party Supply Chain** | **100.0%** (6 of 6 dependencies cataloged) | 🟢 HIGH (Known profiles assimilated) |
+| **Third-Party Supply Chain** | **100.0%** (8 of 8 dependencies cataloged) | 🟢 HIGH (Known profiles assimilated) |
 | **Overall Audit Confidence Score** | **100.0%** | 🟢 HIGH (0 unassimilated supply chain dependencies) |
 
 | **System OS Inventory** | **Pending Update** | 🟡 **Warning** (Local OS crypto components not yet inventoried) |
