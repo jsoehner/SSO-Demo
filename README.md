@@ -2,6 +2,23 @@
 
 Hardened local Single Sign-On (SSO) and Post-Quantum Public Key Infrastructure (PKI) demonstration integrating **EJBCA Community Edition** (NIST FIPS 204 `ML-DSA-65` Root CA + `RSA-2048` stub CA) with **Keycloak** OpenID Connect over PostgreSQL and MariaDB.
 
+![SSO-Demo Architecture](docs/images/sso-demo-architecture.png)
+
+## How It Works
+
+`run_demo_v2.py` orchestrates an isolated Docker bridge network (`pki-network`) bound strictly to `127.0.0.1`, generates ephemeral CSPRNG credentials, boots the four pinned containers, provisions a Post-Quantum `ML-DSA-65` Root CA inside EJBCA, and configures Keycloak OpenID Connect SSO end-to-end:
+
+```mermaid
+flowchart LR
+    S0["0. Init & Secrets<br/>.env / .env.runtime (0600)"] --> S1["1. Keycloak + Postgres<br/>127.0.0.1:8080"]
+    S1 --> S2["2. EJBCA + MariaDB<br/>127.0.0.1:443 & 80"]
+    S2 --> S3["3. ML-DSA-65 PKI<br/>PQCRootCA + Keycloak CA"]
+    S3 --> S4["4. Keycloak Realm<br/>ejbca-realm / pkiadmin"]
+    S4 --> S5["5. OIDC SSO Wiring<br/>Trusted OAuth Provider"]
+```
+
+For full system topology, OIDC login sequence diagrams, and security architecture details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Features
 
 - **Hybrid Post-Quantum PKI:** Automatically provisions an `ML-DSA-65` (NIST FIPS 204) Root CA (`PQCRootCA`) alongside an `RSA-2048` compatibility CA (`Keycloak`) inside EJBCA.
@@ -25,6 +42,14 @@ Hardened local Single Sign-On (SSO) and Post-Quantum Public Key Infrastructure (
    python3 run_demo_v2.py
    ```
    Pass `--show-secrets` to display the generated demo credentials in the final summary banner, or read them from `.env.runtime`.
+
+### CLI Options
+
+| Flag | Default | Description |
+|---|---|---|
+| `--env-file PATH` | `.env` | Path to optional `.env` configuration file |
+| `--show-secrets` | `false` | Display generated demo credentials in the final summary banner |
+| `--no-clear` | `false` | Keep existing terminal output instead of clearing the screen on start |
 
 ## Console Demo Output
 
@@ -106,6 +131,7 @@ $ python3 run_demo_v2.py --no-clear
 Run the automated unit tests and SAST checks locally:
 
 ```bash
+python3 -m compileall -q run_demo.py run_demo_v2.py update_continue_prompt.py scripts tests
 python3 -m unittest discover -s tests -v
 bandit -r run_demo.py run_demo_v2.py update_continue_prompt.py scripts -ll -ii
 bash -n scripts/generate_boms.sh scripts/test_boms.sh scripts/attach_oci_bom.sh
@@ -126,3 +152,7 @@ This repository integrates the [`jsoehner/jsi-bom-actions`](https://github.com/j
 - [**ADR-0001: Automated SBOM and CBOM Supply Chain Governance Pipeline**](docs/adr/0001-automated-sbom-cbom-supply-chain-governance.md) — Establishes dual-engine SBOM/CBOM scanning, AST call-site analysis, and PQC readiness reporting.
 
 To browse all architectural decisions and metadata, see the ADR index in [docs/adr/README.md](docs/adr/README.md).
+
+## Contributing
+
+Contributions are welcome! Please follow the guidelines in [CONTRIBUTING.md](CONTRIBUTING.md), including Conventional Commits and local security verification before opening a Pull Request.
