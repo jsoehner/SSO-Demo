@@ -40,6 +40,21 @@ class TestSecurityPostureRegressions(unittest.TestCase):
         for pattern in (".env", "!.env.example", "*.pem", "*.key", "*.p12"):
             self.assertIn(pattern, gitignore)
 
+    def test_repo_governance_dx_and_commit_lint_present(self):
+        self.assertTrue((REPO_ROOT / "CONTRIBUTING.md").is_file())
+        self.assertTrue((REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file())
+        commit_lint = (REPO_ROOT / ".github" / "workflows" / "commit-lint.yml").read_text(encoding="utf-8")
+        self.assertIn("persist-credentials: false", commit_lint)
+        self.assertIn("permissions:", commit_lint)
+        self.assertIn("wagoid/commitlint-github-action@", commit_lint)
+
+    def test_architecture_documentation_and_illustration_present(self):
+        self.assertTrue((REPO_ROOT / "docs" / "ARCHITECTURE.md").is_file())
+        self.assertTrue((REPO_ROOT / "docs" / "images" / "sso-demo-architecture.png").is_file())
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/images/sso-demo-architecture.png", readme)
+        self.assertIn("docs/ARCHITECTURE.md", readme)
+
 
 if __name__ == "__main__":
     unittest.main()
